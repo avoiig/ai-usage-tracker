@@ -85,11 +85,12 @@ describe('UsagePage', () => {
     submitSearch(fixture.nativeElement, 'dev-123');
     fixture.detectChanges();
 
-    const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Devin');
-    expect(text).toContain('GitHub Copilot');
-    expect(text).not.toContain('Amazon Bedrock');
-    expect(text).toContain('28.13');
+    const breakdown = fixture.nativeElement.querySelector('app-tool-breakdown')?.textContent ?? '';
+    expect(breakdown).toContain('Devin');
+    expect(breakdown).toContain('GitHub Copilot');
+    expect(breakdown).not.toContain('Amazon Bedrock');
+    const eventsList = fixture.nativeElement.querySelector('app-events-list')?.textContent ?? '';
+    expect(eventsList).toContain('28.13');
   });
 
   it('404 mostra o estado vazio, não o de erro', () => {
