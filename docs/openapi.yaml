@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  title: AI Usage Tracker API
+  version: 1.0.0
+  description: Registra o consumo de ferramentas de IA (Devin, GitHub Copilot e Amazon Bedrock) por pessoa desenvolvedora e expõe o resumo mensal.
+servers:
+  - url: http://localhost:8080
+    description: API local
+  - url: http://localhost:4200/api
+    description: Via proxy do frontend
+paths:
+  /health:
+    get:
+      summary: Verifica se a API está no ar e acessa o DynamoDB
+      responses:
+        "200":
+          description: Saudável
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+        "503":
+          description: DynamoDB inacessível
+  /events:
+    post:
+      summary: Registra um evento de consumo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventInput"
+      responses:
+        "201":
+          description: Evento gravado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          description: Erro de validação (todos os erros de uma vez) ou JSON inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: event_id já registrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /developers/{developer_id}/events:
+    get:
+      summary: Lista eventos da pessoa desenvolvedora do mais recente para o mais antigo
+      parameters:
+        - name: developer_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: next_token
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Página de eventos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+        "400":
+          description: limit ou next_token inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Pessoa desenvolvedora sem eventos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /developers/{developer_id}/summary:
+    get:
+      summary: Resumo mensal de consumo
+      parameters:
+        - name: developer_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: month
+          in: query
+          description: Mês no formato AAAA-MM (padrão: mês corrente em UTC)
+          schema:
+            type: string
+            pattern: "^\\d{4}-\\d{2}$"
+            example: "2026-12"
+      responses:
+        "200":
+          description: Resumo do mês (zerado se a pessoa existir mas não tiver eventos no mês)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+        "400":
+          description: Formato de month inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Pessoa desenvolvedora sem nenhum evento
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    EventInput:
+      type: object
+      required: [event_id, developer_id, tool, quantity, cost_usd, timestamp]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        developer_id:
+          type: string
+        tool:
+          type: string
+          enum: [devin, copilot, bedrock]
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+        cost_usd:
+          type: number
+          minimum: 0
+        timestamp:
+          type: string
+          format: date-time
+    Event:
+      allOf:
+        - $ref: "#/components/schemas/EventInput"
+    EventPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
+        next_token:
+          type: string
+    ToolUsage:
+      type: object
+      required: [quantity, cost_usd, events]
+      properties:
+        quantity:
+          type: number
+        cost_usd:
+          type: number
+        events:
+          type: integer
+    Summary:
+      type: object
+      required: [developer_id, month, total_cost_usd, total_events, by_tool, last_activity]
+      properties:
+        developer_id:
+          type: string
+        month:
+          type: string
+        total_cost_usd:
+          type: number
+        total_events:
+          type: integer
+        by_tool:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/ToolUsage"
+        last_activity:
+          type: [string, "null"]
+          format: date-time
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    ErrorResponse:
+      type: object
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"

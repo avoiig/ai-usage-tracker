@@ -1,0 +1,121 @@
+.shell {
+  min-height: 100vh;
+  background: #f5f6f9;
+}
+
+.hero {
+  background: linear-gradient(135deg, #14213d 0%, #22315a 100%);
+  color: #fff;
+  padding: 2.5rem 1.5rem 3.5rem;
+}
+
+.hero-inner {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(236, 112, 0, 0.22);
+  color: #ffd3a8;
+  margin-bottom: 0.75rem;
+}
+
+.hero h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.85rem;
+  letter-spacing: -0.02em;
+}
+
+.hero p {
+  margin: 0;
+  opacity: 0.82;
+  font-size: 0.95rem;
+}
+
+main {
+  max-width: 60rem;
+  margin: -1.75rem auto 0;
+  padding: 0 1.5rem 3rem;
+}
+
+.search-bar {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.06);
+  margin-bottom: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1 1 12rem;
+}
+
+.field span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.field input {
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.95rem;
+  color: #111827;
+}
+
+.field input:focus {
+  outline: 2px solid rgba(236, 112, 0, 0.25);
+  border-color: #ec7000;
+}
+
+.search-bar button {
+  background: #ec7000;
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  height: 2.5rem;
+}
+
+.search-bar button:hover:not(:disabled) {
+  background: #d46400;
+}
+
+.search-bar button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.feedback {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: #4b5563;
+}
+
+.feedback.error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
