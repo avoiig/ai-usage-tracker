@@ -4,8 +4,8 @@
 }
 
 .hero {
-  background: linear-gradient(135deg, #3c3f45 0%, #2f3237 100%);
-  color: #f9fafb;
+  background: linear-gradient(135deg, #2d3035 0%, #23262a 100%);
+  color: #e5e7eb;
   padding: 2.75rem 1.5rem 3.75rem;
 }
 
@@ -22,8 +22,8 @@
   text-transform: uppercase;
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  background: rgba(255, 100, 0, 0.2);
-  color: #ffb885;
+  background: rgba(255, 100, 0, 0.16);
+  color: #f0a370;
   margin-bottom: 0.75rem;
 }
 
@@ -35,7 +35,7 @@
 
 .hero p {
   margin: 0;
-  opacity: 0.8;
+  opacity: 0.72;
   font-size: 0.95rem;
 }
 
