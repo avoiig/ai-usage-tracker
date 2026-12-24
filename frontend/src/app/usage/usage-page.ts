@@ -9,8 +9,41 @@ import { ToolBreakdown } from './tool-breakdown';
 import { UsageApi } from './usage-api';
 import { UsageState } from './usage.models';
 
-function currentMonthUTC(): string {
-  return new Date().toISOString().slice(0, 7);
+export interface MonthOption {
+  value: string;
+  label: string;
+}
+
+const MONTH_NAMES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+];
+
+function buildMonthOptions(count = 12): MonthOption[] {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth();
+  const options: MonthOption[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const d = new Date(Date.UTC(year, month - i, 1));
+    const y = d.getUTCFullYear();
+    const m = d.getUTCMonth();
+    const value = `${y}-${String(m + 1).padStart(2, '0')}`;
+    const label = `${MONTH_NAMES[m]} de ${y}`;
+    options.push({ value, label });
+  }
+  return options;
 }
 
 /**
@@ -27,9 +60,18 @@ export class UsagePage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly search$ = new Subject<{ developerId: string; month: string }>();
 
+  protected readonly developerOptions = ['dev-123', 'dev-456', 'dev-789'];
+  protected readonly monthOptions = buildMonthOptions(12);
+
   protected readonly form = new FormGroup({
-    developerId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    month: new FormControl(currentMonthUTC(), { nonNullable: true, validators: [Validators.required] }),
+    developerId: new FormControl(this.developerOptions[0], {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    month: new FormControl(this.monthOptions[0].value, {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
   });
 
   protected readonly state = signal<UsageState>({ status: 'idle' });

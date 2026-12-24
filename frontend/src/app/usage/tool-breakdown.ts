@@ -43,17 +43,19 @@ interface ToolRow {
   `,
   styles: `
     .panel {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 0.75rem;
-      padding: 1.25rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+      background: #eaedf2;
+      border: none;
+      border-radius: 1.25rem;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow:
+        8px 8px 18px #cfd4dc,
+        -8px -8px 18px #ffffff;
     }
     h2 {
       margin: 0 0 1rem;
       font-size: 1rem;
-      color: #14213d;
+      color: #3c3f45;
     }
     .table-wrap {
       overflow-x: auto;
@@ -62,17 +64,18 @@ interface ToolRow {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.9rem;
+      color: #3c3f45;
     }
     th,
     td {
       text-align: left;
-      padding: 0.65rem 0.75rem;
-      border-bottom: 1px solid #f0f1f4;
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid rgba(60, 63, 69, 0.08);
     }
     th {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: #6b7280;
     }
     tbody tr:last-child td {
@@ -84,24 +87,24 @@ interface ToolRow {
     }
     .badge {
       display: inline-block;
-      padding: 0.2rem 0.6rem;
+      padding: 0.25rem 0.65rem;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
-      background: #f3f4f6;
-      color: #1f2937;
+      background: #eaedf2;
+      color: #3c3f45;
+      box-shadow:
+        inset 2px 2px 4px #d1d5dc,
+        inset -2px -2px 4px #ffffff;
     }
     .badge[data-tool='devin'] {
-      background: #fff4ea;
-      color: #c25900;
+      color: #cc5000;
     }
     .badge[data-tool='copilot'] {
-      background: #eff6ff;
-      color: #1d4ed8;
+      color: #3c3f45;
     }
     .badge[data-tool='bedrock'] {
-      background: #f5f3ff;
-      color: #6d28d9;
+      color: #5b5f66;
     }
   `,
 })

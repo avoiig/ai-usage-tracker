@@ -31,29 +31,31 @@ import { Summary } from './usage.models';
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
     }
     .card {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-top: 3px solid #ec7000;
-      border-radius: 0.75rem;
-      padding: 1rem 1.25rem;
-      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+      background: #eaedf2;
+      border: none;
+      border-top: 3px solid #ff6400;
+      border-radius: 1.25rem;
+      padding: 1.25rem 1.4rem;
+      box-shadow:
+        8px 8px 18px #cfd4dc,
+        -8px -8px 18px #ffffff;
     }
     .label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: #6b7280;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.45rem;
     }
     .value {
       font-size: 1.35rem;
-      color: #14213d;
+      color: #3c3f45;
     }
   `,
 })

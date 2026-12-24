@@ -37,14 +37,15 @@ function setup(api: Partial<UsageApi>) {
 }
 
 function submitSearch(el: HTMLElement, developerId: string, month = '2026-12') {
-  const devInput = el.querySelector('input[type="text"]') as HTMLInputElement;
-  const monthInput = el.querySelector('input[type="month"]') as HTMLInputElement;
+  const selects = el.querySelectorAll('select');
+  const devSelect = selects[0] as HTMLSelectElement;
+  const monthSelect = selects[1] as HTMLSelectElement;
   const form = el.querySelector('form') as HTMLFormElement;
 
-  devInput.value = developerId;
-  devInput.dispatchEvent(new Event('input'));
-  monthInput.value = month;
-  monthInput.dispatchEvent(new Event('input'));
+  devSelect.value = developerId;
+  devSelect.dispatchEvent(new Event('change'));
+  monthSelect.value = month;
+  monthSelect.dispatchEvent(new Event('change'));
   form.dispatchEvent(new Event('submit'));
 }
 
@@ -100,7 +101,7 @@ describe('UsagePage', () => {
       getEvents: () => throwError(() => notFound),
     });
 
-    submitSearch(fixture.nativeElement, 'dev-inexistente');
+    submitSearch(fixture.nativeElement, 'dev-789');
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;
@@ -143,8 +144,8 @@ describe('UsagePage', () => {
       getEvents: () => of(sampleEvents),
     });
 
-    submitSearch(fixture.nativeElement, 'dev-1');
-    submitSearch(fixture.nativeElement, 'dev-2');
+    submitSearch(fixture.nativeElement, 'dev-123');
+    submitSearch(fixture.nativeElement, 'dev-456');
 
     secondSummary.next({ ...sampleSummary, developer_id: 'dev-2', total_cost_usd: 99.99 });
     secondSummary.complete();

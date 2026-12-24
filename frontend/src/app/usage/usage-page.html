@@ -11,27 +11,30 @@
     <form class="search-bar" [formGroup]="form" (ngSubmit)="onSearch()" novalidate>
       <label class="field">
         <span>Developer ID</span>
-        <input
-          type="text"
-          formControlName="developerId"
-          placeholder="ex.: dev-123"
-          autocomplete="off"
-        />
+        <select formControlName="developerId">
+          @for (dev of developerOptions; track dev) {
+            <option [value]="dev">{{ dev }}</option>
+          }
+        </select>
       </label>
 
       <label class="field">
         <span>Mês</span>
-        <input type="month" formControlName="month" />
+        <select formControlName="month">
+          @for (opt of monthOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
       </label>
 
-      <button type="submit" [disabled]="!form.controls.developerId.value.trim()">
+      <button type="submit" [disabled]="!form.controls.developerId.value">
         Consultar
       </button>
     </form>
 
     @switch (state().status) {
       @case ('idle') {
-        <p class="feedback">Informe uma pessoa desenvolvedora e um mês para consultar o consumo.</p>
+        <p class="feedback">Selecione uma pessoa desenvolvedora e um mês para consultar o consumo.</p>
       }
       @case ('loading') {
         <p class="feedback" role="status">Carregando…</p>

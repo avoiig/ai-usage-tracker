@@ -41,16 +41,18 @@ import { Tool, TOOL_META, UsageEvent } from './usage.models';
   `,
   styles: `
     .panel {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 0.75rem;
-      padding: 1.25rem;
-      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+      background: #eaedf2;
+      border: none;
+      border-radius: 1.25rem;
+      padding: 1.4rem 1.5rem;
+      box-shadow:
+        8px 8px 18px #cfd4dc,
+        -8px -8px 18px #ffffff;
     }
     h2 {
       margin: 0 0 1rem;
       font-size: 1rem;
-      color: #14213d;
+      color: #3c3f45;
     }
     .table-wrap {
       overflow-x: auto;
@@ -59,17 +61,18 @@ import { Tool, TOOL_META, UsageEvent } from './usage.models';
       width: 100%;
       border-collapse: collapse;
       font-size: 0.9rem;
+      color: #3c3f45;
     }
     th,
     td {
       text-align: left;
-      padding: 0.65rem 0.75rem;
-      border-bottom: 1px solid #f0f1f4;
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid rgba(60, 63, 69, 0.08);
     }
     th {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: #6b7280;
     }
     tbody tr:last-child td {
@@ -84,22 +87,30 @@ import { Tool, TOOL_META, UsageEvent } from './usage.models';
       white-space: nowrap;
     }
     .actions {
-      margin-top: 1rem;
+      margin-top: 1.25rem;
       display: flex;
       justify-content: center;
     }
     .load-more {
-      border: 1px solid #d1d5db;
-      background: #fff;
-      color: #14213d;
-      padding: 0.5rem 1.25rem;
-      border-radius: 0.5rem;
+      border: none;
+      background: #eaedf2;
+      color: #3c3f45;
+      padding: 0.65rem 1.4rem;
+      border-radius: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      box-shadow:
+        4px 4px 10px #cfd4dc,
+        -4px -4px 10px #ffffff;
+      transition: color 0.15s ease, box-shadow 0.15s ease;
     }
     .load-more:hover:not(:disabled) {
-      border-color: #ec7000;
-      color: #ec7000;
+      color: #ff6400;
+    }
+    .load-more:active:not(:disabled) {
+      box-shadow:
+        inset 3px 3px 7px #d1d5dc,
+        inset -3px -3px 7px #ffffff;
     }
     .load-more:disabled {
       opacity: 0.6;
