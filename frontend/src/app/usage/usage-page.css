@@ -55,8 +55,8 @@ main {
   gap: 1.15rem;
   align-items: flex-end;
   box-shadow:
-    8px 8px 18px #cfd4dc,
-    -8px -8px 18px #ffffff;
+    4px 4px 10px rgba(207, 212, 220, 0.65),
+    -4px -4px 10px rgba(255, 255, 255, 0.75);
   margin-bottom: 1.75rem;
 }
 
