@@ -146,6 +146,7 @@ Pontos que o enunciado deixa em aberto:
 | Arredondamento | Soma tudo e arredonda `cost_usd` para 2 casas no final | Arredondar cada evento perderia custos abaixo de 1 centavo |
 | `by_tool` | Só as ferramentas usadas no mês | Resposta menor; o frontend trata a ausência |
 | `last_activity` | Última atividade dentro do mês consultado | Coerente com os outros campos do resumo |
+| Meses no seletor da tela | Os 12 últimos, em UTC | O enunciado não define o período. A API aceita qualquer mês; se o escolhido estiver vazio, a tela oferece o do evento mais recente, mesmo que seja mais antigo |
 
 **Versão do LocalStack.** A imagem está fixada em `localstack/localstack:4.14.0`. Desde março de 2026, as [versões novas exigem um token de autenticação](https://blog.localstack.cloud/localstack-single-image-next-steps/), o que impediria subir o projeto sem passos manuais.
 

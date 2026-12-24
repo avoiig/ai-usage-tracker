@@ -49,7 +49,8 @@ export interface EventsPage {
 export type UsageState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'empty' }
+  /** latestMonth (AAAA-MM): mês do evento mais recente, se a pessoa tiver algum. */
+  | { status: 'empty'; latestMonth?: string }
   | { status: 'error'; message: string }
   | {
       status: 'success';
@@ -57,4 +58,5 @@ export type UsageState =
       events: UsageEvent[];
       nextToken?: string;
       loadingMore: boolean;
+      loadMoreFailed: boolean;
     };

@@ -1,13 +1,19 @@
+import { LowerCasePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, forkJoin, map, of, Subject, switchMap, tap } from 'rxjs';
+import { catchError, forkJoin, map, of, Subject, switchMap, takeUntil, tap } from 'rxjs';
 import { EventsList } from './events-list';
 import { SummaryCards } from './summary-cards';
 import { ToolBreakdown } from './tool-breakdown';
 import { UsageApi } from './usage-api';
 import { UsageState } from './usage.models';
+
+interface Search {
+  developerId: string;
+  month: string;
+}
 
 export interface MonthOption {
   value: string;
@@ -29,6 +35,11 @@ const MONTH_NAMES = [
   'Dezembro',
 ];
 
+function monthOption(value: string): MonthOption {
+  const [year, month] = value.split('-');
+  return { value, label: `${MONTH_NAMES[Number(month) - 1]} de ${year}` };
+}
+
 function buildMonthOptions(count = 12): MonthOption[] {
   const now = new Date();
   const year = now.getUTCFullYear();
@@ -37,11 +48,7 @@ function buildMonthOptions(count = 12): MonthOption[] {
 
   for (let i = 0; i < count; i++) {
     const d = new Date(Date.UTC(year, month - i, 1));
-    const y = d.getUTCFullYear();
-    const m = d.getUTCMonth();
-    const value = `${y}-${String(m + 1).padStart(2, '0')}`;
-    const label = `${MONTH_NAMES[m]} de ${y}`;
-    options.push({ value, label });
+    options.push(monthOption(d.toISOString().slice(0, 7)));
   }
   return options;
 }
@@ -51,36 +58,41 @@ function buildMonthOptions(count = 12): MonthOption[] {
  */
 @Component({
   selector: 'app-usage-page',
-  imports: [ReactiveFormsModule, SummaryCards, ToolBreakdown, EventsList],
+  imports: [LowerCasePipe, ReactiveFormsModule, SummaryCards, ToolBreakdown, EventsList],
   templateUrl: './usage-page.html',
   styleUrl: './usage-page.css',
 })
 export class UsagePage {
   private readonly api = inject(UsageApi);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly search$ = new Subject<{ developerId: string; month: string }>();
+  private readonly search$ = new Subject<Search>();
 
-  protected readonly developerOptions = ['dev-123', 'dev-456', 'dev-789'];
-  protected readonly monthOptions = buildMonthOptions(12);
+  /** Sugestões do seed; o campo aceita qualquer developer_id. */
+  protected readonly developerSuggestions = ['dev-123', 'dev-456', 'dev-789'];
+  protected readonly monthOptions = signal(buildMonthOptions(12));
 
   protected readonly form = new FormGroup({
-    developerId: new FormControl(this.developerOptions[0], {
+    developerId: new FormControl(this.developerSuggestions[0], {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    month: new FormControl(this.monthOptions[0].value, {
+    month: new FormControl(this.monthOptions()[0].value, {
       nonNullable: true,
       validators: [Validators.required],
     }),
   });
 
   protected readonly state = signal<UsageState>({ status: 'idle' });
-  private lastDeveloperId = '';
+  /** Busca que gerou o resultado na tela; o formulário pode já ter mudado. */
+  protected readonly lastSearch = signal<Search | null>(null);
 
   constructor() {
     this.search$
       .pipe(
-        tap(() => this.state.set({ status: 'loading' })),
+        tap((search) => {
+          this.lastSearch.set(search);
+          this.state.set({ status: 'loading' });
+        }),
         switchMap(({ developerId, month }) =>
           forkJoin({
             summary: this.api.getSummary(developerId, month),
@@ -88,7 +100,8 @@ export class UsagePage {
           }).pipe(
             map(({ summary, events }): UsageState => {
               if (summary.total_events === 0) {
-                return { status: 'empty' };
+                // A API devolve os eventos em UTC e do mais recente para o mais antigo.
+                return { status: 'empty', latestMonth: events.items[0]?.timestamp.slice(0, 7) };
               }
               return {
                 status: 'success',
@@ -96,6 +109,7 @@ export class UsagePage {
                 events: events.items,
                 nextToken: events.next_token,
                 loadingMore: false,
+                loadMoreFailed: false,
               };
             }),
             catchError((err: unknown) => {
@@ -120,20 +134,45 @@ export class UsagePage {
     if (!developerId || !month) {
       return;
     }
-    this.lastDeveloperId = developerId;
     this.search$.next({ developerId, month });
+  }
+
+  protected onRetry(): void {
+    const search = this.lastSearch();
+    if (search) {
+      this.search$.next(search);
+    }
+  }
+
+  protected monthLabel(month: string): string {
+    return monthOption(month).label;
+  }
+
+  /** Repete a busca em outro mês, incluindo-o no seletor se for anterior aos 12 da lista. */
+  protected onShowMonth(month: string): void {
+    const search = this.lastSearch();
+    if (!search) {
+      return;
+    }
+    if (!this.monthOptions().some((opt) => opt.value === month)) {
+      this.monthOptions.update((options) => [...options, monthOption(month)]);
+    }
+    this.form.setValue({ developerId: search.developerId, month });
+    this.search$.next({ ...search, month });
   }
 
   protected onLoadMore(): void {
     const current = this.state();
-    if (current.status !== 'success' || !current.nextToken || current.loadingMore) {
+    const search = this.lastSearch();
+    if (!search || current.status !== 'success' || !current.nextToken || current.loadingMore) {
       return;
     }
-    this.state.set({ ...current, loadingMore: true });
+    this.state.set({ ...current, loadingMore: true, loadMoreFailed: false });
 
     this.api
-      .getEvents(this.lastDeveloperId, 20, current.nextToken)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .getEvents(search.developerId, 20, current.nextToken)
+      // Uma busca nova cancela a página pendente, para não misturar eventos de duas pessoas.
+      .pipe(takeUntil(this.search$), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
           const latest = this.state();
@@ -150,7 +189,7 @@ export class UsagePage {
         error: () => {
           const latest = this.state();
           if (latest.status === 'success') {
-            this.state.set({ ...latest, loadingMore: false });
+            this.state.set({ ...latest, loadingMore: false, loadMoreFailed: true });
           }
         },
       });

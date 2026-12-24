@@ -1,61 +1,115 @@
-<div class="shell">
-  <header class="hero">
-    <div class="hero-inner">
-      <span class="eyebrow">AI Coding Tools</span>
-      <h1>Consumo de ferramentas de IA</h1>
-      <p>Acompanhe o uso mensal de Devin, GitHub Copilot e Amazon Bedrock por pessoa desenvolvedora.</p>
-    </div>
-  </header>
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">AI Coding Tools</span>
+    <h1>Consumo de ferramentas de IA</h1>
+    <p>
+      Acompanhe o uso mensal de Devin, GitHub Copilot e Amazon Bedrock por pessoa desenvolvedora.
+    </p>
+  </div>
+</header>
 
-  <main>
-    <form class="search-bar" [formGroup]="form" (ngSubmit)="onSearch()" novalidate>
-      <label class="field">
-        <span>Developer ID</span>
-        <select formControlName="developerId">
-          @for (dev of developerOptions; track dev) {
-            <option [value]="dev">{{ dev }}</option>
-          }
-        </select>
-      </label>
+<main>
+  <form class="search-bar" [formGroup]="form" (ngSubmit)="onSearch()" novalidate>
+    <label class="field">
+      <span>Developer ID</span>
+      <input
+        type="text"
+        formControlName="developerId"
+        list="developer-suggestions"
+        placeholder="ex.: dev-123"
+        autocomplete="off"
+      />
+      <datalist id="developer-suggestions">
+        @for (dev of developerSuggestions; track dev) {
+          <option [value]="dev"></option>
+        }
+      </datalist>
+    </label>
 
-      <label class="field">
-        <span>Mês</span>
-        <select formControlName="month">
-          @for (opt of monthOptions; track opt.value) {
-            <option [value]="opt.value">{{ opt.label }}</option>
-          }
-        </select>
-      </label>
+    <label class="field">
+      <span>Mês</span>
+      <select formControlName="month">
+        @for (opt of monthOptions(); track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </label>
 
-      <button type="submit" [disabled]="!form.controls.developerId.value">
-        Consultar
-      </button>
-    </form>
+    <button type="submit" [disabled]="!form.controls.developerId.value.trim()">Consultar</button>
+  </form>
 
-    @switch (state().status) {
-      @case ('idle') {
-        <p class="feedback">Selecione uma pessoa desenvolvedora e um mês para consultar o consumo.</p>
-      }
-      @case ('loading') {
-        <p class="feedback" role="status">Carregando…</p>
-      }
-      @case ('empty') {
-        <p class="feedback">Nenhum consumo encontrado para esta consulta.</p>
-      }
-      @case ('error') {
-        <p class="feedback error" role="alert">Não foi possível carregar o consumo.</p>
-      }
-      @case ('success') {
-        @let s = $any(state());
+  @if (lastSearch(); as search) {
+    <h2 class="result-title">
+      {{ search.developerId }} <span>{{ monthLabel(search.month) }}</span>
+    </h2>
+  }
+
+  @let s = state();
+  @switch (s.status) {
+    @case ('idle') {
+      <section class="panel feedback">
+        <span class="icon-well" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+          </svg>
+        </span>
+        <p>Informe o ID da pessoa desenvolvedora e um mês para consultar o consumo.</p>
+      </section>
+    }
+    @case ('loading') {
+      <div role="status">
+        <p class="loading-text">Carregando…</p>
+        <div class="skeleton-cards" aria-hidden="true">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+        <div class="skeleton tall" aria-hidden="true"></div>
+      </div>
+    }
+    @case ('empty') {
+      <section class="panel feedback" role="status">
+        <span class="icon-well" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z" />
+          </svg>
+        </span>
+        <p>Nenhum consumo encontrado para esta consulta.</p>
+        @if (s.latestMonth; as month) {
+          <p class="hint">O evento mais recente é de {{ monthLabel(month) | lowercase }}.</p>
+          <button type="button" class="soft-button" (click)="onShowMonth(month)">
+            Ver {{ monthLabel(month) | lowercase }}
+          </button>
+        } @else {
+          <p class="hint">Confira se o ID está correto.</p>
+        }
+      </section>
+    }
+    @case ('error') {
+      <section class="panel feedback error" role="alert">
+        <span class="icon-well" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v6M12 16.5v.5" />
+          </svg>
+        </span>
+        <p>{{ s.message }}</p>
+        <button type="button" class="soft-button" (click)="onRetry()">Tentar de novo</button>
+      </section>
+    }
+    @case ('success') {
+      <div class="results">
         <app-summary-cards [summary]="s.summary" />
         <app-tool-breakdown [byTool]="s.summary.by_tool" />
         <app-events-list
           [events]="s.events"
           [hasMore]="!!s.nextToken"
           [loadingMore]="s.loadingMore"
+          [loadMoreFailed]="s.loadMoreFailed"
           (loadMore)="onLoadMore()"
         />
-      }
+      </div>
     }
-  </main>
-</div>
+  }
+</main>

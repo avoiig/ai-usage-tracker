@@ -10,7 +10,7 @@ type Config struct {
 	DeveloperIndex   string
 }
 
-// Load usa valores padrão que funcionam fora do Docker (`make run-api`).
+// Load usa valores padrão que funcionam fora do Docker (`go run ./cmd/api`).
 // No docker-compose, todos são definidos explicitamente.
 func Load() Config {
 	return Config{

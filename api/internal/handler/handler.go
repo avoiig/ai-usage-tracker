@@ -4,7 +4,6 @@ package handler
 import (
 	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -49,19 +48,21 @@ func (h *Handler) health(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) createEvent(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
-	var in model.EventInput
-	dec := json.NewDecoder(r.Body)
-	if err := dec.Decode(&in); err != nil {
-		writeErrors(w, http.StatusBadRequest, model.FieldError{Field: "body", Message: "JSON inválido"})
-		return
-	}
-	if err := dec.Decode(&struct{}{}); err != io.EOF {
+	in, typeErrs, err := decodeEvent(r.Body)
+	if err != nil {
 		writeErrors(w, http.StatusBadRequest, model.FieldError{Field: "body", Message: "JSON inválido"})
 		return
 	}
 
 	ev, fieldErrs, err := h.svc.Register(r.Context(), in)
 	if len(fieldErrs) > 0 {
+		// Um campo de tipo errado chega vazio ao service e sempre falha na validação;
+		// aqui a mensagem genérica dá lugar à do tipo esperado.
+		for i, fe := range fieldErrs {
+			if msg, ok := typeErrs[fe.Field]; ok {
+				fieldErrs[i].Message = msg
+			}
+		}
 		writeErrors(w, http.StatusBadRequest, fieldErrs...)
 		return
 	}

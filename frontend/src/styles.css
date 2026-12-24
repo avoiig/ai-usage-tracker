@@ -1,5 +1,203 @@
+/* Cores e sombras do tema. Os componentes só usam estas variáveis. */
+:root {
+  --surface: #eaedf2;
+  --ink: #3c3f45;
+  --ink-muted: #5b5f66;
+  --accent: #ff6400;
+  --accent-strong: #e65a00;
+  --danger: #b91c1c;
+  --line: rgba(60, 63, 69, 0.08);
+
+  --radius: 1.25rem;
+  --radius-sm: 0.85rem;
+
+  /* Neumorfismo: luz em cima à esquerda, sombra embaixo à direita. */
+  --raised: 8px 8px 18px #cfd4dc, -8px -8px 18px #ffffff;
+  --raised-sm: 4px 4px 10px #cfd4dc, -4px -4px 10px #ffffff;
+  --inset: inset 3px 3px 7px #d1d5dc, inset -3px -3px 7px #ffffff;
+  --focus: 0 0 0 3px rgba(255, 100, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  color: #1f2937;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+/* Peças usadas por mais de um componente. */
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--raised);
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.panel-header p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.icon-well {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--accent-strong);
+  box-shadow: var(--inset);
+}
+
+.icon-well svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.soft-button {
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 1.5rem;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.soft-button:hover:not(:disabled) {
+  box-shadow: var(--raised);
+}
+
+.soft-button:active:not(:disabled) {
+  box-shadow: var(--inset);
+}
+
+.soft-button:focus-visible {
+  outline: none;
+  box-shadow: var(--raised-sm), var(--focus);
+}
+
+.soft-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.8rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 0;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 40rem) {
+  .panel {
+    padding: 1.15rem;
+  }
+
+  /* No celular cada linha vira um bloco; cada componente posiciona as células. */
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody {
+    display: block;
+  }
+
+  tbody tr {
+    display: grid;
+    gap: 0.2rem 0.75rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  td {
+    padding: 0;
+    border: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
