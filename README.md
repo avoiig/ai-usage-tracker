@@ -175,6 +175,7 @@ A IA foi copiloto de engenharia ao longo de todo o ciclo — não gerador de có
 | **Gemini** | Exploração de alternativas de arquitetura, revisão de contratos da API e análise de decisões técnicas. |
 | **DeepSeek** | Apoio à implementação de componentes do backend, validação de campos e cenários de teste. |
 | **Gemini no Antigravity** | Implementação assistida no editor (backend, frontend e testes) e iteração sobre o código gerado. |
+| claude | Revisão final |
 
 ### Onde a IA ajudou
 
